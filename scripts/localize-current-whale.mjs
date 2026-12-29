@@ -64,7 +64,6 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
     usageUrl: USAGE_URL,
     menuButtonHidden: true,
     fixedBottomRight: true,
-    showDockHandle: true,
     animatedBubble: true,
     threeClickBubbleCycle: true,
   };
@@ -79,7 +78,7 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
       pressOn: currentConfig.sound !== false,
       turnCostOn: currentConfig.turnCostOn !== false,
       turnCostCloseMs: Math.round(closeSeconds * 1000),
-      scrollGapOn: false,
+      scrollGapOn: true,
       scrollGapPx: 17,
       menuBtnHide: true,
       codexStatsOn: true,

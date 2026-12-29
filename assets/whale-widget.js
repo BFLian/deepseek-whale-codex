@@ -57,10 +57,6 @@
     // are mounted on document.body, so scrolling this panel does not clip them.
     styleEl.textContent += '\n.dshwv-menu{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}';
     styleEl.textContent += `
-.dshwv-dock-handle{position:absolute;left:calc(40.55% - 6px);bottom:17%;width:12px;height:56px;border-radius:999px;border:2px solid rgba(32,49,112,.62);background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(209,224,255,.94));box-shadow:0 3px 10px rgba(32,49,112,.22),inset 0 1px 0 rgba(255,255,255,.9);pointer-events:auto;cursor:grab;opacity:0;transform:translateX(10px) scale(.9);transition:opacity .22s ease,transform .32s cubic-bezier(.34,1.56,.64,1);z-index:5}
-.dshwv-root.dshwv-local-interactions .dshwv-dock-handle{opacity:1;transform:none}
-.dshwv-dock-handle:active{cursor:grabbing;transform:translateX(-3px) scale(1.04)}
-.dshwv-dock-handle::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:24px;border-radius:999px;transform:translate(-50%,-50%);background:repeating-linear-gradient(180deg,rgba(32,49,112,.72) 0 3px,transparent 3px 6px)}
 .dshwv-local-interactions .dshwv-pop{opacity:0;transform:translateY(34%) scale(.76,.82) rotate(-1deg);transform-origin:50% 78%;transition:opacity .22s ease .06s,transform .30s cubic-bezier(.5,0,.85,.55);will-change:opacity,transform}
 .dshwv-local-interactions .dshwv-pop.dshwv-pop-open{opacity:1;transform:translateY(0) scale(1) rotate(0);transition:opacity .16s ease .02s,transform .50s cubic-bezier(.16,1.46,.38,1);will-change:auto}
 .dshwv-local-interactions .dshwv-pop.dshwv-local-pop-rise{animation:dshwvLocalPopRise .52s cubic-bezier(.16,1.46,.38,1) both}
@@ -7784,12 +7780,6 @@
     body.appendChild(bubbleBox);
     root.appendChild(body);
     root.appendChild(menuBtn);
-    var dockHandle = document.createElement('div');
-    dockHandle.className = 'dshwv-dock-handle';
-    dockHandle.title = '拉动小鲸鱼，松手回到右下角';
-    dockHandle.setAttribute('aria-label', dockHandle.title);
-    if (!localWhaleCompat() || localWhaleCompat().showDockHandle !== true) dockHandle.hidden = true;
-    root.appendChild(dockHandle);
     document.body.appendChild(positioner);
     document.body.appendChild(menuBox);
     var dshwCenterX = 44.25;
@@ -11481,8 +11471,7 @@
         return;
       }
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      var pullHandle = !!(e.target && e.target.closest && e.target.closest('.dshwv-dock-handle'));
-      if (!isWhaleHit(e) && !pullHandle) return;
+      if (!isWhaleHit(e)) return;
       try {
         e.preventDefault();
         e.stopPropagation();
@@ -11505,8 +11494,7 @@
         w: root.offsetWidth,
         h: root.offsetHeight,
         moved: false,
-        vp: vp,
-        pullHandle: pullHandle
+        vp: vp
       };
       root.classList.add('dshwv-dragging');
       WhaleRendering.petInteraction?.begin(img, root, e.pointerId);
@@ -11519,7 +11507,7 @@
     function onDocPointerMove(e) {
       if (!drag || !drag.active) return;
       var local = typeof localWhaleCompat === 'function' && localWhaleCompat();
-      if (local && local.fixedBottomRight && !drag.pullHandle) return;
+      if (local && local.fixedBottomRight) return;
       var dx = e.clientX - drag.startX;
       var dy = e.clientY - drag.startY;
       if (dx * dx + dy * dy >= CLICK_SQ) drag.moved = true;
@@ -11556,7 +11544,6 @@
         if (!value || value.version !== 1) return null;
         return Object.assign({
           fixedBottomRight: true,
-          showDockHandle: true,
           animatedBubble: true,
           threeClickBubbleCycle: true
         }, value);
