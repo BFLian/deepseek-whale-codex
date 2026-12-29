@@ -1,5 +1,11 @@
 # API 余额小鲸鱼 · Codex-v0.4.1
 
+> **本地化分支 v0.1.0**：基于 `codex-v0.4.1`，目标是保留当前 Windows
+> 小鲸鱼的外观、配置、快捷键、右键用量页和数据口径，再迁入 Codex 原生伴随体系。
+> 当前阶段只建立兼容层，不会自动覆盖旧版。实施范围、迁移映射和后续版本见
+> [`docs/CODEX-LOCALIZATION.md`](docs/CODEX-LOCALIZATION.md)，变更见
+> [`LOCAL_CHANGELOG.md`](LOCAL_CHANGELOG.md)。
+
 跟随 Codex 窗口显示 API 余额、账户已观测消费和本机 token，也可查看 Codex 订阅额度快照，或作为独立桌面挂件使用。支持角色与动图、共享后续气泡、音效、快捷键、位置记忆和本地素材工坊。
 
 > **Codex-v0.4.1 是维护者确认的正式版本。** 从[本版 Release](https://github.com/Yang-huai406/Codex-Whale-Public/releases/tag/codex-v0.4.1)下载 `Codex-v0.4.1.zip` 和对应源码包，核对随包 SHA-256。发行标签为 `codex-v0.4.1`；构建标识仍为 `release-candidate-041-20261215`，用于识别已测试的同一运行基线，不代表当前发布渠道。远端附件与发布时间以 Release 页面为准。

@@ -2,8 +2,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 const saved = ipcRenderer.sendSync('whale-storage');
 try { for (const [key, value] of Object.entries(saved)) if (localStorage.getItem(key) == null) localStorage.setItem(key, value); } catch {}
 let trustedClickAt = 0;
-for (const eventName of ['click', 'auxclick']) document.addEventListener(eventName, event => {
-  if (!event.isTrusted || (event.button !== 0 && event.button !== 1)) return;
+let trustedContextMenuAt = 0;
+for (const eventName of ['click', 'auxclick', 'contextmenu']) document.addEventListener(eventName, event => {
+  const acceptedButton = eventName === 'contextmenu' ? event.button === 2 : event.button === 0 || event.button === 1;
+  if (!event.isTrusted || !acceptedButton) return;
+  if (eventName === 'contextmenu') trustedContextMenuAt = Date.now();
   trustedClickAt = Date.now(); ipcRenderer.send('whale-user-gesture');
 }, true);
 contextBridge.exposeInMainWorld('whaleDesktop', {
@@ -19,8 +22,10 @@ contextBridge.exposeInMainWorld('whaleDesktop', {
   getHotkeys: () => ipcRenderer.invoke('whale-hotkey-get'),
   saveHotkeys: config => ipcRenderer.invoke('whale-hotkey-save', config),
   openExternal: value => {
-    if (!trustedClickAt || Date.now() - trustedClickAt > 1000 || !navigator.userActivation.isActive || typeof value !== 'string') return Promise.resolve(false);
+    const contextMenuGesture = Date.now() - trustedContextMenuAt <= 1000;
+    if (!trustedClickAt || Date.now() - trustedClickAt > 1000 || (!navigator.userActivation.isActive && !contextMenuGesture) || typeof value !== 'string') return Promise.resolve(false);
     trustedClickAt = 0;
+    trustedContextMenuAt = 0;
     return ipcRenderer.invoke('whale-open-external', value);
   },
   testMode: process.argv.includes('--whale-render-test'),

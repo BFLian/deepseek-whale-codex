@@ -157,5 +157,5 @@ test('MCP process supports initialization and tool discovery without logging cre
   const [code] = await once(child, 'close'); assert.equal(code, 0); assert.equal(error, '');
   const messages = output.trim().split('\n').map(JSON.parse);
   assert.equal(messages.find(x => x.id === 1).result.serverInfo.name, 'api-balance-whale');
-  assert.deepEqual(messages.find(x => x.id === 2).result.tools.map(x => x.name), ['whale_balance', 'whale_usage', 'whale_status', 'whale_open']);
+  assert.deepEqual(messages.find(x => x.id === 2).result.tools.map(x => x.name), ['whale_balance', 'whale_usage', 'whale_status', 'whale_open', 'whale_last_turn', 'whale_widget']);
 });

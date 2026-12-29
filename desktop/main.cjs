@@ -2,6 +2,7 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, globalShor
 const path = require('node:path');
 const fs = require('node:fs');
 const { UiStateStore } = require('./ui-state-store.cjs');
+const { shouldStartHidden } = require('./local-compat.cjs');
 const { createHotkeyController } = require('./hotkeys.cjs');
 const { shutdownCompanion } = require('./lifecycle.cjs');
 const { externalWebUrl } = require('./external-links.cjs');
@@ -62,6 +63,11 @@ let hostSequence = -1;
 let appliedNativeSize = '';
 const stateFile = path.join(dataDir, 'ui-state.json');
 const read = (f, fallback = {}) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return fallback; } };
+// Local compatibility profile imported from the previous Windows widget.
+// It only changes startup visibility; the upstream hotkey/tray/MCP actions
+// still own all subsequent show/hide behavior.
+const localCompat = read(path.join(dataDir, 'local-compat.json'), {});
+if (shouldStartHidden(localCompat)) manuallyHidden = true;
 const save = (file, value) => { const temp = file + '.' + process.pid + '.tmp'; fs.writeFileSync(temp, JSON.stringify(value, null, 2)); fs.renameSync(temp, file); };
 let desktopMode = isLinux || read(path.join(dataDir, 'follow-config.json')).mode === 'standalone' ? 'standalone' : 'follow-codex';
 let desktopBoundsApplied = false, modePending = false;

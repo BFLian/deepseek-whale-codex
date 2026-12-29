@@ -1,13 +1,16 @@
 import readline from 'node:readline';
 import path from 'node:path';
-import { ensureService, serviceRequest, launchDesktop } from './process.mjs';
+import { ensureService, serviceRequest, launchDesktop, desktopStatus, stopDesktop } from './process.mjs';
 import { DATA_HOME, VERSION, readJson } from './paths.mjs';
+import { readCurrentWhaleLastTurn } from './current-whale-last-turn.mjs';
 
 const toolSpecs = [
   { name: 'whale_balance', description: '查询当前 Codex API 服务商的余额、余额口径、币种及今日已观测用量。金额来源于当前 API；不会返回密钥，也不会将 ChatGPT 订阅配额当作 API 余额。', inputSchema: { type: 'object', properties: { refresh: { type: 'boolean', description: '立即从 API 刷新' } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'whale_usage', description: '读取小鲸鱼今日、近七天和历史用量记录。每日合计只覆盖挂件已观测时段，逐模型金额为配置价格估算。', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'whale_status', description: '读取当前服务商、挂件状态和 Codex 会话用量监听状态，不返回 API 密钥。', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'whale_open', description: '显示跟随 Codex 窗口的 API 余额小鲸鱼。使用本地透明挂件，无网页地址；角色、音效、气泡编辑和资源管理均在挂件中操作。', inputSchema: { type: 'object', properties: { desktop: { type: 'boolean', description: '打开 Windows 透明桌面悬浮挂件' } }, additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } },
+  { name: 'whale_last_turn', description: '兼容旧版：读取 Codex 会话日志里最近一轮对话的真实 token 用量、峰谷金额和本轮缓存命中率。', inputSchema: { type: 'object', properties: { codexHome: { type: 'string', description: '可选，Codex 数据目录。' }, dataDir: { type: 'string', description: '兼容旧调用，不用于读取历史挂件数据。' } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
+  { name: 'whale_widget', description: '兼容旧版：启动、收起或查询小鲸鱼挂件。', inputSchema: { type: 'object', properties: { action: { type: 'string', enum: ['start', 'stop', 'status'], description: '默认 status。' }, dataDir: { type: 'string', description: '兼容旧调用。' } }, additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } },
 ];
 
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
@@ -26,9 +29,18 @@ async function dispatch(message) {
       if (params.name === 'whale_balance') output = await serviceRequest('/dsh-whale/balance.json' + (args.refresh ? '?refresh=1' : ''));
       else if (params.name === 'whale_usage') output = await serviceRequest('/dsh-whale/usage-records.json');
       else if (params.name === 'whale_status') output = await serviceRequest('/api/status');
+      else if (params.name === 'whale_last_turn') {
+        output = readCurrentWhaleLastTurn({ codexHome: args.codexHome });
+        if (!output) output = { ok: false, error: '还没读到会话记录' };
+      }
       else if (params.name === 'whale_open') {
         if (args.desktop) output = await launchDesktop();
         else output = await launchDesktop();
+      } else if (params.name === 'whale_widget') {
+        const action = args.action || 'status';
+        if (action === 'start') output = await launchDesktop();
+        else if (action === 'stop') output = await stopDesktop();
+        else output = await desktopStatus();
       } else throw new Error('未知工具');
       result = { content: [{ type: 'text', text: JSON.stringify(output) }], isError: output.ok === false };
     } else { send({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } }); return; }

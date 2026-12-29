@@ -11511,13 +11511,28 @@
         e.stopPropagation();
       } catch (err) {}
     }
+    function localWhaleCompat() {
+      try {
+        var value = JSON.parse(localStorage.getItem('dshw-v-local-profile') || 'null');
+        return value && value.version === 1 ? value : null;
+      } catch (err) {
+        return null;
+      }
+    }
     function onDocContextMenu(e) {
       try {
-        if (!menuBtnHide) return;
+        var compat = localWhaleCompat();
         if (e.target && e.target.closest) {
           if (e.target.closest('.dshwv-pop') || e.target.closest('.dshwv-menu,.whale-account-card') || e.target.closest('.dshwv-menu-btn') || e.target.closest('.dshwv-rolelist') || e.target.closest('.dshwv-audiolist') || e.target.closest('.dshwv-cropmask') || e.target.closest('.dshwv-confirmmask') || e.target.closest('.dshwv-audiomask') || e.target.closest('.dshwv-snapmask') || e.target.closest('.dshwv-bubmask') || e.target.closest('.dshwv-qedit') || e.target.closest('.dshwv-usagepanel') || e.target.closest('.dshwv-usage-mask') || e.target.closest('.dshwv-resmask') || e.target.closest('.dshwv-custmenu') || e.target.closest('.dshwv-custbtn')) return;
         }
         if (!isWhaleHit(e)) return;
+        if (compat && compat.directUsageOnContextMenu === true && compat.usageUrl === 'https://platform.deepseek.com/usage') {
+          e.preventDefault();
+          if (window.whaleDesktop && window.whaleDesktop.openExternal) window.whaleDesktop.openExternal(compat.usageUrl);
+          else window.open(compat.usageUrl, '_blank', 'noopener');
+          return;
+        }
+        if (!menuBtnHide) return;
         e.preventDefault();
         toggleMenu();
       } catch (err) {}
