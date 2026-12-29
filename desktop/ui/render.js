@@ -278,11 +278,13 @@
         const fade = this.hasFrame;
         outgoing.root.inert = true;
         if (fade) {
+          const localFast = typeof this.container.closest === 'function' && this.container.closest('.dshwv-local-interactions');
+          const switchMs = localFast ? 110 : 160;
           this.animations = [
-            outgoing.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease', fill: 'forwards' }),
-            incoming.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease', fill: 'forwards' }),
+            outgoing.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: switchMs, easing: 'ease-out', fill: 'forwards' }),
+            incoming.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: switchMs, easing: 'ease-out', fill: 'forwards' }),
           ];
-          presentFor(220);
+          presentFor(localFast ? 150 : 220);
           await Promise.all(this.animations.map(animation => animation.finished));
           if (epoch !== this.epoch) return false;
         }

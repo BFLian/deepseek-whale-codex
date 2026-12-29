@@ -60,6 +60,8 @@
 .dshwv-local-interactions .dshwv-pop{opacity:0;transform:translateY(34%) scale(.76,.82) rotate(-1deg);transform-origin:50% 78%;transition:opacity .22s ease .06s,transform .30s cubic-bezier(.5,0,.85,.55);will-change:opacity,transform}
 .dshwv-local-interactions .dshwv-pop.dshwv-pop-open{opacity:1;transform:translateY(0) scale(1) rotate(0);transition:opacity .16s ease .02s,transform .50s cubic-bezier(.16,1.46,.38,1);will-change:auto}
 .dshwv-local-interactions .dshwv-pop.dshwv-local-pop-rise{animation:dshwvLocalPopRise .52s cubic-bezier(.16,1.46,.38,1) both}
+.desktop .dshwv-local-interactions .dshwv-pop .dshwv-text{transition:opacity .11s ease,transform .22s ease}
+.desktop .dshwv-local-interactions .dshwv-pop.dshwv-pop-open .dshwv-text{opacity:1;transition:opacity .11s ease 0s,transform .22s ease}
 .dshwv-local-interactions .dshwv-pop:not(.dshwv-pop-open) .dshwv-bshape,.dshwv-local-interactions .dshwv-pop:not(.dshwv-pop-open) .dshwv-b1,.dshwv-local-interactions .dshwv-pop:not(.dshwv-pop-open) .dshwv-b2{opacity:.72}
 @keyframes dshwvLocalPopRise{0%{opacity:.15;transform:translateY(36%) scale(.72,.78) rotate(-1.5deg)}55%{opacity:1;transform:translateY(-7%) scale(1.055,1.045) rotate(.6deg)}78%{transform:translateY(2.5%) scale(.975,.985) rotate(-.25deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 `;

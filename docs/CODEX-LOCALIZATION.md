@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.4.2`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.4.3`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -114,6 +114,8 @@ node scripts/import-current-ledger.mjs --json
   收起气泡。自动关闭后再次点击仍从第一条开始。
 - 第一个余额气泡追加当前“高峰时段 / 空闲时段”和“本轮缓存命中”。峰谷使用
   `/api/pricing` 的官方直连规则；缓存命中使用 Codex 本轮 `turn_token_usage`。
+- 本地兼容模式的文字淡入统一为零延迟约 110ms；第一条余额气泡与第二、第三条使用
+  相同节奏，切换缓冲层的淡出/淡入也从 160ms 缩短到 110ms。
 - 本地兼容模式不再创建 Windows 托盘图标；`Ctrl+Shift+Z` 仍用于临时隐藏/恢复。
 
 ## 当前限制
