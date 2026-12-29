@@ -3669,7 +3669,7 @@
         "type": "today",
         "size": 4,
         "color": "#9fb0d9",
-        "tpl": "今日已观测 {expense_api}"
+        "tpl": "今日已观测 {expense_api} · {peak_text} · {cache_text}"
       }]
     }, {
       "kind": "choice",
@@ -7829,6 +7829,8 @@
       counter: null,
       currency: null,
       todayUsage: null,
+      localPricing: null,
+      localCache: null,
       status: 'loading',
       message: '',
       flip: false
@@ -8521,6 +8523,29 @@
     function bubbleTodayText() {
       return '今日已观测 ' + (state.todayUsage !== null && state.todayUsage !== undefined ? fmt(state.todayUsage, state.currency) : '--');
     }
+    function localPeakText() {
+      var pricing = state.localPricing;
+      if (!pricing || pricing.visible !== true) return '时段 —';
+      if (pricing.phase === 'peak') return '高峰时段';
+      if (pricing.phase === 'off-peak') return '空闲时段';
+      return '时段未知';
+    }
+    function localCacheText() {
+      var cache = state.localCache;
+      var rate = cache && cache.cacheHitRate;
+      if (rate === null || rate === undefined || !isFinite(Number(rate))) return '本轮缓存 —';
+      var n = Number(rate);
+      return '本轮缓存 ' + (n >= 99 ? n.toFixed(1) : String(Math.round(n))) + '%';
+    }
+    function refreshLocalStatus() {
+      try {
+        fetch('/api/local-status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
+          if (!data || !data.ok) return;
+          state.localPricing = data.pricing || null;
+          state.localCache = data.cache || null;
+        }).catch(function () {});
+      } catch (err) {}
+    }
     function bubbleContentTokenMap(m, snapshot) {
       m = m || ({});
       var values = snapshot || state;
@@ -8535,6 +8560,8 @@
         v = values.todayUsage !== null && values.todayUsage !== undefined ? fmt(values.todayUsage, values.currency) : '--';
         map['expense_ds'] = v;
         map['expense_api'] = v;
+        map['peak_text'] = typeof localPeakText === 'function' ? localPeakText() : '时段 —';
+        map['cache_text'] = typeof localCacheText === 'function' ? localCacheText() : '本轮缓存 —';
       }
       return map;
     }
@@ -8550,7 +8577,11 @@
       if (subscriptionModule(m.type)) {
         Object.entries(window.WhaleAccountView.bubbleModules).forEach(function (entry) { add(entry[1].token, entry[1].label); });
         add('quota_5h_used', '5 小时已用比例'); add('quota_week_used', '每周已用比例');
-      } else if (m.type === 'balance') add('balance_ds', '余额数值'); else if (m.type === 'today') add('expense_ds', '今日已观测金额');
+      } else if (m.type === 'balance') add('balance_ds', '余额数值'); else if (m.type === 'today') {
+        add('expense_ds', '今日已观测金额');
+        add('peak_text', '当前高峰/空闲时段');
+        add('cache_text', '本轮缓存命中率');
+      }
       return arr;
     }
     var dshwvTplHelpEl = null;
@@ -11884,6 +11915,10 @@
     setInterval(function () {
       refresh(false);
     }, REFRESH_MS);
+    if (typeof localWhaleCompat === 'function' && localWhaleCompat()) {
+      refreshLocalStatus();
+      setInterval(refreshLocalStatus, 2000);
+    }
     window.addEventListener('whale-refresh', function () {
       refresh(true);
     });

@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.4.1`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.4.2`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -97,7 +97,7 @@ node scripts/import-current-ledger.mjs --json
 
 - `0.3.1` 起，旧版 `startHidden=true` 不再自动继承；需要启动隐藏时才显式加
   `--start-hidden`。这避免完全退出并重开 Codex 后还要再按一次快捷键。
-- `0.4.1`：固定右下角、为原生滚动条保留 17px、上下弹性气泡、三次点击循环和无托盘界面。
+- `0.4.2`：固定右下角、为原生滚动条保留 10px、气泡显示峰谷与缓存、三次点击循环和无托盘界面。
 - `0.5.x`：实机验收 150% / 175% DPI、多显示器、小窗口避让、最小化恢复和右键外链。
 - `0.6.x`：冻结并发布首个可日常替换版本。
 
@@ -106,11 +106,14 @@ node scripts/import-current-ledger.mjs --json
 本版只改本地兼容 profile，不改变余额、账本、MCP 或上游默认行为：
 
 - 小鲸鱼最终位置固定为宿主右下角；身体本身不可拖走。
-- 通过 `scrollGapOn=true`、`scrollGapPx=17` 给 Codex 原生滚动条留出空间，让滚动条
+- 通过 `scrollGapOn=true`、`scrollGapPx=10` 给 Codex 原生滚动条留出空间，让鲸鱼右缘
+  刚好贴住滚动条。
   刚好完整露出。v0.4.0 误加的拉动条已在 v0.4.1 删除。
 - 气泡整体从下方弹性冒出，先轻微放大回弹再稳定；消失时先缩小再向下沉。
 - 第一次点击鲸鱼显示余额；第二次切换到共享后续气泡中的随机语句或图片；第三次
   收起气泡。自动关闭后再次点击仍从第一条开始。
+- 第一个余额气泡追加当前“高峰时段 / 空闲时段”和“本轮缓存命中”。峰谷使用
+  `/api/pricing` 的官方直连规则；缓存命中使用 Codex 本轮 `turn_token_usage`。
 - 本地兼容模式不再创建 Windows 托盘图标；`Ctrl+Shift+Z` 仍用于临时隐藏/恢复。
 
 ## 当前限制

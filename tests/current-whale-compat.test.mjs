@@ -58,7 +58,7 @@ test('current whale profile preserves hotkey, scale, sound and minimal corner be
   assert.equal(localProfile.animatedBubble, true);
   assert.equal(localProfile.threeClickBubbleCycle, true);
   assert.equal(JSON.parse(fs.readFileSync(path.join(target, '.dshw-size.json'), 'utf8')).scrollGapOn, true);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(target, '.dshw-size.json'), 'utf8')).scrollGapPx, 17);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(target, '.dshw-size.json'), 'utf8')).scrollGapPx, 10);
   assert.equal(fs.existsSync(path.join(target, 'legacy-current-whale', 'usage.json')), true);
   for (const file of fs.readdirSync(target, { recursive: true })) {
     const full = path.join(target, file);

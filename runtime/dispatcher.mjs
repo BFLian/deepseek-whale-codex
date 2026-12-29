@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
-import { ROOT, DATA_HOME, VERSION, LOCALIZATION_VERSION, readJson, writeJson } from './paths.mjs';
+import { ROOT, CODEX_HOME, DATA_HOME, VERSION, LOCALIZATION_VERSION, readJson, writeJson } from './paths.mjs';
 import { WhaleService } from './service.mjs';
 import { SessionMonitor } from './session-monitor.mjs';
 import { createWidgetHost } from '../lib/widget-host.mjs';
@@ -11,6 +11,7 @@ import { MEDIA_POLICY } from '../lib/media-validation.mjs';
 import { createInsightsService } from './insights.mjs';
 import { pricingSchedule } from './pricing-schedule.mjs';
 import { importWorkshop, exportWorkshop } from '../lib/workshop.mjs';
+import { readCurrentWhaleLastTurn } from './current-whale-last-turn.mjs';
 
 export const UI_ORIGIN = 'whale://widget';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.mp3': 'audio/mpeg' };
@@ -23,7 +24,7 @@ const configurationFailure = error => {
 };
 
 // Dispatch original resource handlers entirely in process; no HTTP listener exists.
-export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor = true, autoRefresh = true, fetchImpl, fxFetchImpl = fetchImpl, onStop = () => {}, onShow = () => {}, statusInfo = () => ({}) } = {}) {
+export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor = true, autoRefresh = true, fetchImpl, fxFetchImpl = fetchImpl, onStop = () => {}, onShow = () => {}, statusInfo = () => ({}), localStatusReader = () => readCurrentWhaleLastTurn({ codexHome: CODEX_HOME }), pricingStatusReader = pricingSchedule } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   migrateData(dataDir);
   const whale = service || new WhaleService({ dataDir, ...(fetchImpl ? { fetchImpl } : {}) });
@@ -45,6 +46,7 @@ export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor 
   const buildVersion = readJson(path.join(ROOT, '.codex-plugin', 'plugin.json'), {}).version || VERSION;
   const buildRevision = readJson(path.join(ROOT, 'package.json'), {}).codexBuild || '';
   let closing = false, closeJob = null;
+  let localStatusCache = { at: 0, value: null };
 
   async function dispatch(route, { method = 'GET', body = null, headers = {} } = {}) {
     const result = await run(route, { method, body, headers });
@@ -73,6 +75,30 @@ export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor 
       if (url.pathname === '/api/account-notices') return method === 'GET' ? jsonResult(200, whale.accountNotices()) : jsonResult(405, {ok:false});
       if (url.pathname === '/api/account-notices/ack') return method === 'POST' ? jsonResult(200, whale.ackAccountNotices(parsed().ids)) : jsonResult(405, {ok:false});
       if (url.pathname === '/api/pricing' && method === 'GET') return jsonResult(200, {ok:true,...pricingSchedule(whale.config.resolve())});
+      if (url.pathname === '/api/local-status' && method === 'GET') {
+        if (!localStatusCache.value || Date.now() - localStatusCache.at > 1500) {
+          let pricing = { visible: false };
+          let turn = null;
+          try { pricing = pricingStatusReader(whale.config.resolve()); } catch {}
+          try { turn = localStatusReader(); } catch {}
+          localStatusCache = { at: Date.now(), value: {
+            ok: true,
+            pricing,
+            cache: turn ? {
+              ok: true,
+              turn: turn.turn,
+              ts: turn.ts,
+              model: turn.model,
+              cacheHitRate: turn.cacheHitRate,
+              threadCacheHitRate: turn.threadCacheHitRate,
+              tokens: turn.tokens,
+              rateSource: turn.rateSource,
+              isActiveThread: turn.isActiveThread,
+            } : null,
+          } };
+        }
+        return jsonResult(200, localStatusCache.value);
+      }
       if (url.pathname === '/api/workshop/export' && method === 'GET') return jsonResult(200, exportWorkshop(dataDir));
       if (url.pathname === '/api/workshop/import' && method === 'POST') return jsonResult(200, importWorkshop(dataDir, parsed()));
       if (url.pathname === '/api/status' && method === 'GET') return jsonResult(200, { ok: true, version: VERSION, localization: { version: LOCALIZATION_VERSION, baseTag: 'codex-v0.4.1', profile: 'current-whale-v1' }, buildVersion, buildRevision, transport: 'local-ipc', webpage: false, provider: whale.config.publicInfo(), monitor: watcher?.status() || { watching: 0, activeTurns: 0 }, dataDir, ...statusInfo() });

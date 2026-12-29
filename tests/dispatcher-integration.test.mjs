@@ -43,6 +43,18 @@ test('media policy and the guarded script are served locally before widget start
   assert.ok(html.includes('src="/hotkey-settings.js"'));
 });
 
+test('local status returns DeepSeek schedule and current-turn cache without user data', async t => {
+  const { request } = await setup(t, {
+    pricingStatusReader: () => ({ visible: true, phase: 'peak', nextChangeAt: 1234 }),
+    localStatusReader: () => ({ turn: 'turn-a', ts: '2026-12-30T01:00:00Z', model: 'deepseek-flash', cacheHitRate: 96.12, threadCacheHitRate: 97.2, tokens: { hit: 9612, miss: 388, output: 50 }, rateSource: 'turn_token_usage' }),
+  });
+  const result = await request('/api/local-status');
+  assert.equal(result.status, 200);
+  assert.equal(result.payload.pricing.phase, 'peak');
+  assert.equal(result.payload.cache.cacheHitRate, 96.12);
+  assert.deepEqual(result.payload.cache.tokens, { hit: 9612, miss: 388, output: 50 });
+});
+
 test('FX refresh=1 performs one deliberate fetch beyond a valid cache and preserves cooldown', async t => {
   let calls = 0;
   const { request } = await setup(t, { fxFetchImpl: async () => fxResponse(6 + ++calls / 10) });

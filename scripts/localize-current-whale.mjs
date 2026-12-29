@@ -79,7 +79,7 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
       turnCostOn: currentConfig.turnCostOn !== false,
       turnCostCloseMs: Math.round(closeSeconds * 1000),
       scrollGapOn: true,
-      scrollGapPx: 17,
+      scrollGapPx: 10,
       menuBtnHide: true,
       codexStatsOn: true,
       updatedAt: now.toISOString(),
