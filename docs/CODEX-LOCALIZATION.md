@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.2.0`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.3.0`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -72,16 +72,36 @@ node scripts/import-current-ledger.mjs --dry-run --json
 node scripts/import-current-ledger.mjs --json
 ```
 
+## v0.3.0：可安装与可回退试运行
+
+本版修复了上游 Windows 安装器只在非 Windows 分支读取 `npm_execpath` 的缺陷。
+因此可以由指定的 Node 24 和 npm-cli.js 安装 Electron，不要求改动系统全局环境。
+
+本机实际安装结果：
+
+- 新插件代码：`%USERPROFILE%\plugins\api-balance-whale`。
+- Electron 44.3.0：`%USERPROFILE%\.codex\whale-widget\desktop-runtime`，不进入源码仓库。
+- Codex 插件：`api-balance-whale@personal`，已安装并启用。
+- 跟随任务：`Codex API Balance Whale`，由无控制台的 WinExe 启动器运行。
+- 新挂件处于启动隐藏状态，`Control+Shift+Z` 注册成功，宿主窗口跟随与原生区域保护已验证。
+- 旧插件源码、缓存版本和 `~/.deepseek-whale` 已备份到
+  `%LOCALAPPDATA%\CodexWhale\current-whale-backups`，并保留 `latest` 指针。
+- 试运行期间旧版配置临时设为 `followCodex=false`，旧进程已正常收起，避免两个挂件
+  争用同一个快捷键。
+
+上游安装器生成私有回执并提供 `rollback-package.ps1`。回退新插件后，再把旧配置的
+`followCodex` 恢复为 `true` 并通过旧版 `whale.mjs start` 启动旧鲸鱼。旧版备份不依赖
+新版本是否仍在运行。
+
 ## 后续版本
 
-- `0.3.x`：增加本分支安装入口、旧插件只读备份和回退入口。
 - `0.4.x`：实机验收 150% / 175% DPI、多显示器、最小化恢复和右键外链。
 - `0.5.x`：冻结并发布首个可日常替换版本。
 
 ## 当前限制
 
-- v0.2.0 尚未自动安装或替换正在运行的小鲸鱼。
-- 账本已导入新数据目录，但新挂件尚未启动；切换前可以再次运行导入以补当天差额。
+- v0.3.0 已安装并隐藏运行，但尚未完成用户视觉验收，旧鲸鱼仍保留为正式回退。
+- 新挂件开始真实观测后，输入账本会自动停止参与当天计算；切换前仍可运行导入器补差额。
 - Electron 运行时、真实桌面显示和 Codex 窗口跟随仍需在安装版本中实机验收。
 - 若 1%–5% 的显示细节因 Chromium 字形或透明合成不同而变化，以用户截图为准继续修正，
   不通过更换角色素材解决。

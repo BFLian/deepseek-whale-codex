@@ -19,6 +19,7 @@ candidates.push(
   path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
   path.join(path.dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
 );
+if (process.env.npm_execpath && fs.existsSync(process.env.npm_execpath)) candidates.unshift(process.env.npm_execpath);
 if (process.platform === 'win32') {
   const lookup = spawnSync('where.exe', ['npm.cmd'], { encoding: 'utf8', windowsHide: true });
   for (const line of (lookup.stdout || '').trim().split(/\r?\n/)) if (line) candidates.push(path.join(path.dirname(line), 'node_modules', 'npm', 'bin', 'npm-cli.js'));
@@ -35,7 +36,6 @@ if (process.platform === 'win32') {
       if (root.status === 0) candidates.push(path.join((root.stdout || '').trim(), 'npm', 'bin', 'npm-cli.js'));
     } catch {}
   }
-  if (process.env.npm_execpath && fs.existsSync(process.env.npm_execpath)) candidates.unshift(process.env.npm_execpath);
 }
 const npm = candidates.find(file => fs.existsSync(file));
 if (!npm) { process.stderr.write('请先安装包含 npm 的 Node.js 24 或更新版本。\n'); process.exit(1); }
