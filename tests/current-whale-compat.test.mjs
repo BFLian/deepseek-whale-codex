@@ -49,9 +49,15 @@ test('current whale profile preserves hotkey, scale, sound and minimal corner be
   assert.equal(compat.startHidden, false);
   assert.equal(compat.directUsageOnContextMenu, true);
   assert.equal(compat.usageUrl, USAGE_URL);
+  assert.equal(compat.hideTray, true);
   const state = JSON.parse(fs.readFileSync(path.join(target, 'ui-state.json'), 'utf8'));
   assert.deepEqual(JSON.parse(state['dshw-pos']), { v: 2, hAnchor: 'right', hDist: 0, vAnchor: 'bottom', vDist: 0 });
-  assert.equal(JSON.parse(state['dshw-v-local-profile']).directUsageOnContextMenu, true);
+  const localProfile = JSON.parse(state['dshw-v-local-profile']);
+  assert.equal(localProfile.directUsageOnContextMenu, true);
+  assert.equal(localProfile.fixedBottomRight, true);
+  assert.equal(localProfile.showDockHandle, true);
+  assert.equal(localProfile.animatedBubble, true);
+  assert.equal(localProfile.threeClickBubbleCycle, true);
   assert.equal(fs.existsSync(path.join(target, 'legacy-current-whale', 'usage.json')), true);
   for (const file of fs.readdirSync(target, { recursive: true })) {
     const full = path.join(target, file);

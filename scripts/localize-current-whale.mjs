@@ -63,6 +63,10 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
     directUsageOnContextMenu: true,
     usageUrl: USAGE_URL,
     menuButtonHidden: true,
+    fixedBottomRight: true,
+    showDockHandle: true,
+    animatedBubble: true,
+    threeClickBubbleCycle: true,
   };
   return {
     size: {
@@ -99,6 +103,7 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
       directUsageOnContextMenu: true,
       usageUrl: USAGE_URL,
       menuButtonHidden: true,
+      hideTray: true,
       sourceConfigSha256: fingerprint,
       migratedAt: now.toISOString(),
     },

@@ -479,9 +479,11 @@ else {
     }, 100) : null;
     app.once('will-quit', () => { clearInterval(surfacePoll); surfaceGuard.dispose(); });
     app.once('will-quit', () => clearInterval(cursorPoll));
-    const icon = nativeImage.createFromPath(path.join(root, 'assets', 'DSniang1.png')).resize({ width: 24, height: 24 });
-    try { tray = new Tray(icon); tray.setToolTip('API 余额小鲸鱼 · 跟随 Codex'); updateTray(); tray.on('double-click', toggle); }
-    catch (error) { if (!isLinux) throw error; diagnose('linux-tray-unavailable'); }
+    if (localCompat.hideTray !== true) {
+      const icon = nativeImage.createFromPath(path.join(root, 'assets', 'DSniang1.png')).resize({ width: 24, height: 24 });
+      try { tray = new Tray(icon); tray.setToolTip('API 余额小鲸鱼 · 跟随 Codex'); updateTray(); tray.on('double-click', toggle); }
+      catch (error) { if (!isLinux) throw error; diagnose('linux-tray-unavailable'); }
+    }
     hotkeys = createHotkeyController({ globalShortcut, toggle, file: path.join(dataDir, 'hotkey-settings.json') });
     hotkeys.initialize();
     if (usesWindowShape && !fixture) diagnosticShortcutRegistered = globalShortcut.register('Control+Alt+Shift+F10', reportVisibility);
