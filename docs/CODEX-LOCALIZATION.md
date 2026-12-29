@@ -8,7 +8,7 @@
 
 - 使用当前 `DSniang1.png`、`rua.gif` 和原音效，不替换角色美术。
 - 保留余额、今日已用、本轮真实 usage、峰谷金额和本轮缓存命中率。
-- 保留启动隐藏、`Ctrl+Shift+Z` 显示/隐藏及无菜单按钮的极简外观。
+- Codex 启动时默认一起显示；`Ctrl+Shift+Z` 保留为临时隐藏/恢复，并保留无菜单按钮的极简外观。
 - 保留右下角、拖动、吸附、按压 Q 弹和随机台词体验。
 - 右键直接打开 DeepSeek 官方用量页，而不是先进入 Codex Maid 式菜单。
 - 保留 `whale_balance`、`whale_last_turn`、`whale_widget` 的工具语义。
@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.3.0`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.3.1`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -34,7 +34,7 @@
 | `scale`、`sound`、`vol`、`soundSet`、`bubbleOn`、`turnCostOn`、自动关闭秒数 | `.dshw-size.json` |
 | `quitHotkey = Ctrl+Shift+Z` | `hotkey-settings.json`，仍是显示/隐藏切换 |
 | 右下角、无菜单按钮 | `ui-state.json` 的右下角锚点和 `menuBtnHide` |
-| `startHidden` | `local-compat.json`，由桌面主进程在首屏可见前应用 |
+| 启动显示 | `local-compat.json` 默认 `startHidden=false`，等 Codex 窗口就绪后一起显示 |
 | 右键官方用量页 | `dshw-v-local-profile`，固定在 `https://platform.deepseek.com/usage` |
 | `whale_last_turn` | `runtime/current-whale-last-turn.mjs`，继续读 Codex `turn_token_usage` |
 | `whale_widget` | MCP 兼容别名，支持 start / stop / status |
@@ -95,12 +95,14 @@ node scripts/import-current-ledger.mjs --json
 
 ## 后续版本
 
+- `0.3.1` 起，旧版 `startHidden=true` 不再自动继承；需要启动隐藏时才显式加
+  `--start-hidden`。这避免完全退出并重开 Codex 后还要再按一次快捷键。
 - `0.4.x`：实机验收 150% / 175% DPI、多显示器、最小化恢复和右键外链。
 - `0.5.x`：冻结并发布首个可日常替换版本。
 
 ## 当前限制
 
-- v0.3.0 已安装并隐藏运行，但尚未完成用户视觉验收，旧鲸鱼仍保留为正式回退。
+- v0.3.1 默认随 Codex 显示，旧鲸鱼仍保留为正式回退；窗口缩小时的避让留到后续版本。
 - 新挂件开始真实观测后，输入账本会自动停止参与当天计算；切换前仍可运行导入器补差额。
 - Electron 运行时、真实桌面显示和 Codex 窗口跟随仍需在安装版本中实机验收。
 - 若 1%–5% 的显示细节因 Chromium 字形或透明合成不同而变化，以用户截图为准继续修正，

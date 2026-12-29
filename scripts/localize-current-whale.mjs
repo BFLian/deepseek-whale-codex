@@ -49,7 +49,7 @@ function normalizeAccelerator(value) {
   return { enabled: true, accelerator: [...ordered, key.toUpperCase()].join('+') };
 }
 
-export function buildCompatibilityProfile(currentConfig, sourceFile, now = new Date()) {
+export function buildCompatibilityProfile(currentConfig, sourceFile, now = new Date(), { startHidden = false } = {}) {
   if (!currentConfig || typeof currentConfig !== 'object' || Array.isArray(currentConfig)) throw new Error('旧版配置格式无效');
   const scale = numberIn(currentConfig.scale, 1, 0.6, 2.5);
   const volume = numberIn(currentConfig.vol, 0.9, 0, 1);
@@ -93,7 +93,9 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
     localCompat: {
       version: 1,
       profile: 'current-whale-v1',
-      startHidden: currentConfig.startHidden === true,
+      // Codex companion v0.3.1+: show with Codex by default. The hotkey remains
+      // a temporary show/hide control; legacy startHidden is opt-in only.
+      startHidden: startHidden === true,
       directUsageOnContextMenu: true,
       usageUrl: USAGE_URL,
       menuButtonHidden: true,
@@ -103,10 +105,10 @@ export function buildCompatibilityProfile(currentConfig, sourceFile, now = new D
   };
 }
 
-export function migrateCurrentWhale({ sourceDir = defaultSource(), targetDir = defaultTarget(), force = false, dryRun = false, now = new Date() } = {}) {
+export function migrateCurrentWhale({ sourceDir = defaultSource(), targetDir = defaultTarget(), force = false, dryRun = false, now = new Date(), startHidden = false } = {}) {
   const sourceConfigFile = path.join(sourceDir, 'config.json');
   if (!fs.existsSync(sourceConfigFile)) throw new Error(`找不到旧版配置：${sourceConfigFile}`);
-  const profile = buildCompatibilityProfile(readJson(sourceConfigFile), sourceConfigFile, now);
+  const profile = buildCompatibilityProfile(readJson(sourceConfigFile), sourceConfigFile, now, { startHidden });
   const planned = [
     ['.dshw-size.json', profile.size],
     ['hotkey-settings.json', profile.hotkeys],
@@ -149,6 +151,7 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index];
     if (argument === '--force') result.force = true;
+    else if (argument === '--start-hidden') result.startHidden = true;
     else if (argument === '--dry-run') result.dryRun = true;
     else if (argument === '--json') result.json = true;
     else if (argument === '--source' || argument === '--target') {
@@ -169,6 +172,7 @@ if (isEntrypoint) {
       ...(args.target ? { targetDir: args.target } : {}),
       force: args.force,
       dryRun: args.dryRun,
+      startHidden: args.startHidden === true,
     });
     if (args.json) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
     else {

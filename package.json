@@ -3,7 +3,7 @@
   "version": "0.4.1",
   "localization": {
     "name": "deepseek-whale-codex",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "baseTag": "codex-v0.4.1"
   },
   "description": "Codex balance and subscription companion for Windows/macOS, with Linux X11 preview",

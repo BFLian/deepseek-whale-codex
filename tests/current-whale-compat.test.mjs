@@ -16,7 +16,7 @@ function temporaryDirectory(t, prefix) {
   return directory;
 }
 
-test('current whale profile preserves startup, hotkey, scale, sound and minimal corner behavior', t => {
+test('current whale profile preserves hotkey, scale, sound and minimal corner behavior while showing with Codex', t => {
   const root = temporaryDirectory(t, 'whale-compat-profile-');
   const source = path.join(root, 'source');
   const target = path.join(root, 'target');
@@ -46,7 +46,7 @@ test('current whale profile preserves startup, hotkey, scale, sound and minimal 
   const hotkeys = JSON.parse(fs.readFileSync(path.join(target, 'hotkey-settings.json'), 'utf8'));
   assert.deepEqual(hotkeys, { version: 1, enabled: true, accelerator: 'Control+Shift+Z' });
   const compat = JSON.parse(fs.readFileSync(path.join(target, 'local-compat.json'), 'utf8'));
-  assert.equal(compat.startHidden, true);
+  assert.equal(compat.startHidden, false);
   assert.equal(compat.directUsageOnContextMenu, true);
   assert.equal(compat.usageUrl, USAGE_URL);
   const state = JSON.parse(fs.readFileSync(path.join(target, 'ui-state.json'), 'utf8'));
@@ -57,6 +57,16 @@ test('current whale profile preserves startup, hotkey, scale, sound and minimal 
     const full = path.join(target, file);
     if (fs.statSync(full).isFile()) assert.doesNotMatch(fs.readFileSync(full, 'utf8'), /SECRET-MUST-NOT-COPY/);
   }
+});
+
+test('start hidden remains an explicit opt-in after the v0.3.1 default change', t => {
+  const root = temporaryDirectory(t, 'whale-compat-opt-in-hidden-');
+  const source = path.join(root, 'source');
+  const target = path.join(root, 'target');
+  fs.mkdirSync(source, { recursive: true });
+  fs.writeFileSync(path.join(source, 'config.json'), JSON.stringify({ scale: 1.5, startHidden: true }));
+  migrateCurrentWhale({ sourceDir: source, targetDir: target, startHidden: true });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(target, 'local-compat.json'), 'utf8')).startHidden, true);
 });
 
 test('current whale migration is non-destructive unless force is explicit', t => {
