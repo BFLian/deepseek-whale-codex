@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.1.0`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.2.0`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -52,17 +52,36 @@ node scripts/localize-current-whale.mjs --dry-run --json
 默认目标为 `%USERPROFILE%\.codex\whale-widget`。已有目标文件默认跳过，只有明确
 加入 `--force` 才会覆盖。正式安装前仍应保留上游安装器生成的私有回滚回执。
 
+## v0.2.0：旧账本安全导入
+
+`scripts/import-current-ledger.mjs` 把旧版近似每日消费导入当前 Codex API 的
+匿名 CNY 账本：
+
+- 历史数组和非空日的零消费都写入 `history`；缺失日期继续保持“未知”，不伪造零。
+- 旧版当天金额写入当前 `observed`，并保存旧 `lastBalance` 作为后续余额差分的锚点。
+- 新 Codex 已经真实观测到的日期和当天数据优先，旧版数据不会覆盖或相加。
+- 相同源文件重复运行是幂等的；旧版继续运行且当天金额增长时，只在 Codex 还没有
+  真实采样的情况下补差额。一旦 Codex 开始真实采样，输入账本永久让位。
+- 修改活动账本前生成带时间戳的备份，并写入来源 SHA-256 和导入回执。
+- 只读取配置计算匿名账户标识；不输出、不复制 API Key，也不发起余额网络请求。
+
+预演和正式导入：
+
+```powershell
+node scripts/import-current-ledger.mjs --dry-run --json
+node scripts/import-current-ledger.mjs --json
+```
+
 ## 后续版本
 
-- `0.2.x`：把旧近似账本导入 Codex 新账本，保留今日和跨天历史且不双算。
 - `0.3.x`：增加本分支安装入口、旧插件只读备份和回退入口。
 - `0.4.x`：实机验收 150% / 175% DPI、多显示器、最小化恢复和右键外链。
 - `0.5.x`：冻结并发布首个可日常替换版本。
 
 ## 当前限制
 
-- v0.1.0 尚未自动安装或替换正在运行的小鲸鱼。
-- 旧账本只做非活动备份，尚未并入新账本统计。
+- v0.2.0 尚未自动安装或替换正在运行的小鲸鱼。
+- 账本已导入新数据目录，但新挂件尚未启动；切换前可以再次运行导入以补当天差额。
 - Electron 运行时、真实桌面显示和 Codex 窗口跟随仍需在安装版本中实机验收。
 - 若 1%–5% 的显示细节因 Chromium 字形或透明合成不同而变化，以用户截图为准继续修正，
   不通过更换角色素材解决。
