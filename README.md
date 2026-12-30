@@ -14,9 +14,29 @@
 
 ## What this project is
 
-This is not a redrawn look-alike pet. The original MeteorNOX DSH frontend,
-artwork, animations, sounds, bubble editor and default bubble sequence are used
-inside a Codex-specific Electron companion shell.
+This project is a Codex adaptation of MeteorNOX's original balance whale.
+
+It uses the original MeteorNOX 0.4.3 frontend, artwork, animations, sounds,
+menus, bubble editor and default bubble sequence directly. On the Codex side,
+a dedicated Electron transparent companion provides window following, plugin
+registration, local IPC, local ledgers and real data access.
+
+### Model adaptation scope
+
+- **Codex with DeepSeek API: fully adapted.** Supports real balance, observed
+  daily spending, peak/off-peak schedule, token usage, per-turn usage and cache
+  statistics.
+- **Codex with an official ChatGPT account: runs, but subscription-quota
+  display is not fully adapted.** The whale, interactions, audio and local
+  token statistics work, and the backend can read Codex's five-hour/weekly
+  quota data. The current original frontend does not automatically switch to a
+  Codex subscription mode, so quota display still needs additional adaptation.
+- **Codex with an OpenAI API key: runs, but account balance cannot be queried.**
+  OpenAI has no public balance endpoint equivalent to DeepSeek's
+  `/user/balance`, so only local tokens and estimated usage can be shown.
+- **Middle-click shortcut:** currently fixed to the DeepSeek top-up page. With
+  an official ChatGPT account or OpenAI API key, a future version should open
+  the corresponding usage page or disable the shortcut for that mode.
 
 The whale:
 
