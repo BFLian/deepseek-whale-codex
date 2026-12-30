@@ -2,15 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readJson, writeJson } from './paths.mjs';
 
-// Remove retired scheduling modules, without touching money, text or resource IDs.
+// The original DSH widget still uses peak/nextpeak modules and its schedule
+// settings. Preserve them verbatim in the Codex port.
 export function stripRetiredModules(value) {
-  if (Array.isArray(value)) return value.filter(v => !v || typeof v !== 'object' || !['peak', 'nextpeak'].includes(v.type)).map(stripRetiredModules);
-  if (value && typeof value === 'object') {
-    const result = {};
-    for (const [key, v] of Object.entries(value)) if (!['pricingSchedule', 'peakMode'].includes(key)) result[key] = stripRetiredModules(v);
-    return result;
-  }
-  return value;
+  return structuredClone(value);
 }
 
 export function migrateData(dataDir) {

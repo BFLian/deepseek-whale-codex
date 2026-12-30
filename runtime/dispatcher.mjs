@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
-import { ROOT, CODEX_HOME, DATA_HOME, VERSION, LOCALIZATION_VERSION, readJson, writeJson } from './paths.mjs';
+import { ROOT, CODEX_HOME, DATA_HOME, VERSION, LOCALIZATION_VERSION, dayKey, readJson, writeJson } from './paths.mjs';
 import { WhaleService } from './service.mjs';
 import { SessionMonitor } from './session-monitor.mjs';
 import { createWidgetHost } from '../lib/widget-host.mjs';
@@ -12,6 +12,8 @@ import { createInsightsService } from './insights.mjs';
 import { pricingSchedule } from './pricing-schedule.mjs';
 import { importWorkshop, exportWorkshop } from '../lib/workshop.mjs';
 import { readCurrentWhaleLastTurn } from './current-whale-last-turn.mjs';
+import { createTokenStats } from './token-stats.mjs';
+import { decimalAdd } from './money-precision.mjs';
 
 export const UI_ORIGIN = 'whale://widget';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.mp3': 'audio/mpeg' };
@@ -47,6 +49,15 @@ export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor 
   const buildRevision = readJson(path.join(ROOT, 'package.json'), {}).codexBuild || '';
   let closing = false, closeJob = null;
   let localStatusCache = { at: 0, value: null };
+  const startedAt = Date.now();
+  const tokenStats = createTokenStats({
+    todayKey: () => dayKey(Date.now()),
+    readUsageLedger: () => ({ events: [] }),
+    addMoney: (left, right) => decimalAdd(left || 0, right || 0),
+    readSizeConfig: () => ({ codexStatsOn: true }),
+    codexHome: () => CODEX_HOME,
+    version: LOCALIZATION_VERSION,
+  });
 
   async function dispatch(route, { method = 'GET', body = null, headers = {} } = {}) {
     const result = await run(route, { method, body, headers });
@@ -57,6 +68,7 @@ export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor 
     try {
       if (closing) return jsonResult(503, { ok: false, error: '挂件正在退出，请稍后重新打开' });
       if (typeof route !== 'string' || !route.startsWith('/') || route.startsWith('//') || /[\\\x00-\x1f]/.test(route)) return jsonResult(400, { ok: false, error: '无效的本地操作' });
+      if (route.startsWith('/dsh-whale/audio-fragment?')) route = '/dsh-whale/audio-fragment.wav?' + route.slice('/dsh-whale/audio-fragment?'.length);
       const url = new URL(route, UI_ORIGIN);
       if (!['GET', 'POST', 'PUT', 'DELETE', 'HEAD'].includes(method)) return jsonResult(405, { ok: false });
       const bytes = body == null ? Buffer.alloc(0) : Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
@@ -102,6 +114,22 @@ export function createDispatcher({ dataDir = DATA_HOME, service = null, monitor 
       if (url.pathname === '/api/workshop/export' && method === 'GET') return jsonResult(200, exportWorkshop(dataDir));
       if (url.pathname === '/api/workshop/import' && method === 'POST') return jsonResult(200, importWorkshop(dataDir, parsed()));
       if (url.pathname === '/api/status' && method === 'GET') return jsonResult(200, { ok: true, version: VERSION, localization: { version: LOCALIZATION_VERSION, baseTag: 'codex-v0.4.1', profile: 'current-whale-v1' }, buildVersion, buildRevision, transport: 'local-ipc', webpage: false, provider: whale.config.publicInfo(), monitor: watcher?.status() || { watching: 0, activeTurns: 0 }, dataDir, ...statusInfo() });
+      if (url.pathname === '/dsh-whale/about.json' && method === 'GET') return jsonResult(200, {
+        ok: true,
+        plugin: { version: LOCALIZATION_VERSION, label: 'v' + LOCALIZATION_VERSION, channel: 'release' },
+        build: { host: 'Codex companion dispatcher', widget: path.join(ROOT, 'assets', 'whale-widget.js'), hostVersionLiterals: [LOCALIZATION_VERSION], hostHasDevPaths: false },
+        runtime: { platform: process.platform, arch: process.arch, node: process.versions.node, dataHome: dataDir, uptimeSec: Math.floor((Date.now() - startedAt) / 1000), profile: 'codex' },
+        client: { kind: 'codex', via: 'local-ipc' },
+        data: [],
+        ledger: null,
+        balance: null,
+        codex: { enabled: true },
+      });
+      if (url.pathname === '/dsh-whale/api-models.json' && method === 'GET') return jsonResult(200, { ok: true, models: [], templates: [] });
+      if (url.pathname === '/dsh-whale/balance-adjustments.json' && method === 'GET') return jsonResult(200, { ok: true, days: [] });
+      if (url.pathname === '/dsh-whale/token-stats.json' && method === 'GET') return jsonResult(200, await tokenStats.payload());
+      if (url.pathname === '/dsh-whale/update-check.json' && method === 'GET') return jsonResult(200, { ok: true, current: LOCALIZATION_VERSION, latest: LOCALIZATION_VERSION, hasUpdate: false, channel: 'release', source: 'local' });
+      if (url.pathname === '/dsh-whale/wait.json' && method === 'GET') return jsonResult(200, { ok: true, pending: null, sessionName: '' });
       if (url.pathname === '/api/config') {
         if (method === 'GET') return jsonResult(200, { ok: true, ...whale.config.settingsInfo() });
         if (method === 'PUT') {

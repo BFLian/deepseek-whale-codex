@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.4.3`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.5.0`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -95,6 +95,7 @@ node scripts/import-current-ledger.mjs --json
 
 ## 后续版本
 
+- `0.5.0`：推翻前面所有局部交互改动；完整切换为 MeteorNOX 原版 0.4.3 前端效果。
 - `0.3.1` 起，旧版 `startHidden=true` 不再自动继承；需要启动隐藏时才显式加
   `--start-hidden`。这避免完全退出并重开 Codex 后还要再按一次快捷键。
 - `0.4.2`：固定右下角、为原生滚动条保留 10px、气泡显示峰谷与缓存、三次点击循环和无托盘界面。
@@ -125,3 +126,23 @@ node scripts/import-current-ledger.mjs --json
 - Electron 运行时、真实桌面显示和 Codex 窗口跟随仍需在安装版本中实机验收。
 - 若 1%–5% 的显示细节因 Chromium 字形或透明合成不同而变化，以用户截图为准继续修正，
   不通过更换角色素材解决。
+
+## v0.5.0：原版效果整体移植
+
+本版不再以 v0.1-v0.4 的固定位置、三次点击、文字动画等定制作为产品目标：
+
+- `assets/whale-widget.js` 整体替换为 `MeteorNOX/DeepSeek-Balance-Whale-Widget`
+  0.4.3 的原文件，仅把 DSH 聊天根节点的启动探测改为在 Codex 专用透明页面立即启动。
+- `assets/` 下原版的角色、动图、GIF、音效和任务提示音全部同步复制。
+- 默认气泡恢复为原版快照：DeepSeek 余额、今日已用、峰谷胶囊、峰谷倒计时，以及
+  原版的第二次点击随机语句/图片队列。
+- 恢复原版菜单、对齐与翻转、气泡编辑器、自定义角色/音视频资源、音量与动画参数；
+  不保留 v0.4 的固定右下角、强制三次点击和另加文字动画等效果覆盖；Codex 外壳仍按
+  本机设置不创建系统托盘图标。
+- 运行时不再删除 `peak`、`nextpeak`、`pricingSchedule`、`peakMode`。
+- `lib/bubble-defaults.mjs` 由原版前端中的 `BUBBLE_DEFAULT_ITEMS` 自动提取，测试
+  继续绑定前端默认值与主机默认值，防止两者漂移。
+
+旧的 v0.4 视觉配置保存在
+`%USERPROFILE%\.codex\whale-widget\legacy-current-whale\v044-visual-reset-20261230`
+和 `upstream-effect-reset-2`，没有删除旧账本或旧插件备份。

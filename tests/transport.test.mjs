@@ -60,12 +60,12 @@ test('local IPC authenticates requests and restricts operations without a TCP po
   const content = await ui.text(); assert.equal(content.includes('whale-shell'), false);
 });
 
-test('legacy scheduling modules are removed without changing money or custom content', () => {
+test('upstream scheduling and peak modules are preserved without changing money or custom content', () => {
   const old = { pricingSchedule: { enabled: true }, peakMode: 'default', amount: 0.00123456, items: [{ modules: [{ type: 'text', text: 'preserve me' }, { type: 'peak' }, { type: 'today' }, { type: 'nextpeak' }, { type: 'image', imgId: 'custom' }] }] };
   const result = stripRetiredModules(old);
   assert.equal(result.amount, old.amount);
-  assert.deepEqual(result.items[0].modules, [{ type: 'text', text: 'preserve me' }, { type: 'today' }, { type: 'image', imgId: 'custom' }]);
-  assert.equal('pricingSchedule' in result, false); assert.equal('peakMode' in result, false);
+  assert.deepEqual(result.items[0].modules, old.items[0].modules);
+  assert.deepEqual(result.pricingSchedule, old.pricingSchedule); assert.equal(result.peakMode, old.peakMode);
 });
 
 test('supervisor window state requires authenticated local IPC and reaches the lifecycle handler', async t => {

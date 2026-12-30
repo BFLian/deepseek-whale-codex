@@ -3,8 +3,8 @@
   "version": "0.4.1",
   "localization": {
     "name": "deepseek-whale-codex",
-    "version": "0.4.3",
-    "baseTag": "codex-v0.4.1"
+    "version": "0.5.0",
+    "baseTag": "meteornox-dsh-v0.4.3"
   },
   "description": "Codex balance and subscription companion for Windows/macOS, with Linux X11 preview",
   "type": "module",
@@ -18,7 +18,7 @@
     "desktop": "node scripts/control.mjs desktop",
     "localize": "node scripts/localize-current-whale.mjs",
     "localize:ledger": "node scripts/import-current-ledger.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node scripts/test-codex-upstream.mjs",
     "install:mac": "node scripts/install-macos.mjs",
     "uninstall:mac": "node scripts/uninstall-macos.mjs",
     "probe:mac": "node scripts/probe-macos.mjs",

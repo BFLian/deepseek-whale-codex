@@ -1,8 +1,8 @@
 # API 余额小鲸鱼 · Codex-v0.4.1
 
-> **本地化分支 v0.4.3**：基于 `codex-v0.4.1`，目标是保留当前 Windows
-> 小鲸鱼的外观、配置、快捷键、右键用量页和数据口径，再迁入 Codex 原生伴随体系。
-> 当前阶段只建立兼容层，不会自动覆盖旧版。实施范围、迁移映射和后续版本见
+> **本地化分支 v0.5.0**：前端、图片、动图、音效和默认气泡效果完整取自
+> `MeteorNOX/DeepSeek-Balance-Whale-Widget` 0.4.3，只在 Codex 透明伴随壳中
+> 接管启动入口和本地数据连接。实施范围、迁移映射和后续版本见
 > [`docs/CODEX-LOCALIZATION.md`](docs/CODEX-LOCALIZATION.md)，变更见
 > [`LOCAL_CHANGELOG.md`](LOCAL_CHANGELOG.md)。
 

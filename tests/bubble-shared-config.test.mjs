@@ -18,7 +18,7 @@ function directory(t) {
 
 test('package defaults match the actual API and subscription UI, including choice weights', () => {
   const source = fs.readFileSync(new URL('../assets/whale-widget.js', import.meta.url), 'utf8'), box = {};
-  const start = source.indexOf('    var BUBBLE_DEFAULT_ITEMS'), end = source.indexOf('    function bubbleParseDefaultItems', start);
+  const start = source.indexOf('var BUBBLE_DEFAULT_ITEMS = ['), end = source.indexOf('function bubbleParseDefaultItems', start);
   vm.runInNewContext(source.slice(start, end), box);
   assert.deepEqual(copy(box.BUBBLE_DEFAULT_ITEMS), DEFAULT_API_ITEMS);
   const account = { module: { exports: {} }, window: { WhaleSubscriptionView: {} } };
