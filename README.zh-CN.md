@@ -2,8 +2,14 @@
 
 [English](README.md) | **简体中文**
 
+![版本](https://img.shields.io/badge/version-v0.5.2-blue)
+![平台](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
+![宿主](https://img.shields.io/badge/host-Codex%20Desktop-111827)
+![测试](https://img.shields.io/badge/tests-596%20passing-2ea44f)
+![许可](https://img.shields.io/badge/code-MIT-green)
+
 <p align="center">
-  <img src="assets/DSniang1.png" width="180" alt="DeepSeek 余额小鲸鱼">
+  <img src="assets/rua.gif" width="180" alt="动态 DeepSeek 余额小鲸鱼">
 </p>
 
 > 把 [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)
@@ -43,6 +49,8 @@
 
 Codex 宿主只对原版前端记录了少量明确补丁：在专用透明页面自动启动、加快气泡
 过渡、增加中键 DeepSeek 充值入口。
+
+[快速开始](#安装) · [主要功能](#主要功能) · [English README](README.md) · [版本发布](https://github.com/BFLian/deepseek-whale-codex/releases)
 
 ## 主要功能
 
@@ -186,3 +194,8 @@ node scripts/test-codex-upstream.mjs
 [PROVENANCE.md](PROVENANCE.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 本项目是独立社区适配，与 OpenAI、DeepSeek、MeteorNOX 及原素材权利人不存隶属关系。
+
+## 支持项目
+
+如果这只小鲸鱼让你的 Codex 桌面更舒服了一点，可以给仓库点一颗星，或者把截图分享给
+同样使用 Codex 的朋友。星标不会改变软件功能，但能让更多用户更容易发现这个项目。

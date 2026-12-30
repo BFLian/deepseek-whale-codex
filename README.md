@@ -2,8 +2,14 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+![Version](https://img.shields.io/badge/version-v0.5.2-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
+![Host](https://img.shields.io/badge/host-Codex%20Desktop-111827)
+![Tests](https://img.shields.io/badge/tests-596%20passing-2ea44f)
+![License](https://img.shields.io/badge/code-MIT-green)
+
 <p align="center">
-  <img src="assets/DSniang1.png" width="180" alt="DeepSeek Balance Whale">
+  <img src="assets/rua.gif" width="180" alt="Animated DeepSeek Balance Whale">
 </p>
 
 > A Windows desktop companion that brings the complete
@@ -50,6 +56,8 @@ The whale:
 The Codex shell adds only documented local enhancements to the original
 frontend: automatic startup in the transparent companion page, fast bubble
 transitions, and middle-click access to the DeepSeek top-up page.
+
+[Quick start](#installation) · [Features](#highlights) · [Chinese README](README.zh-CN.md) · [Releases](https://github.com/BFLian/deepseek-whale-codex/releases)
 
 ## Highlights
 
@@ -209,3 +217,10 @@ audio are distributed under the upstream asset terms; see
 
 The project is an independent community adaptation and is not affiliated with
 OpenAI, DeepSeek, MeteorNOX or the original asset creators.
+
+## Support the project
+
+If this companion makes your Codex desktop a little better, consider giving the
+repository a star or sharing a screenshot with someone who uses Codex. Stars do
+not change the software, but they make the project easier for other users to
+discover.
