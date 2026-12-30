@@ -9,7 +9,7 @@
 ![许可](https://img.shields.io/badge/code-MIT-green)
 
 <p align="center">
-  <img src="assets/rua.gif" width="180" alt="动态 DeepSeek 余额小鲸鱼">
+  <img src="docs/media/promo-zh-CN.jpg" width="100%" alt="Codex 余额小鲸鱼">
 </p>
 
 > 把 [MeteorNOX/DeepSeek-Balance-Whale-Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)
@@ -67,6 +67,10 @@ Codex 宿主只对原版前端记录了少量明确补丁：在专用透明页�
   `https://platform.deepseek.com/top_up`。
 
 ## 默认效果
+
+<p align="center">
+  <img src="assets/rua.gif" width="128" alt="月匠原版动态小鲸鱼">
+</p>
 
 第一次点击小鲸鱼，使用 MeteorNOX 原版 0.4.3 默认首屏：
 

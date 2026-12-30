@@ -9,7 +9,7 @@
 ![License](https://img.shields.io/badge/code-MIT-green)
 
 <p align="center">
-  <img src="assets/rua.gif" width="180" alt="Animated DeepSeek Balance Whale">
+  <img src="docs/media/social-preview.jpg" width="100%" alt="DeepSeek Balance Whale for Codex">
 </p>
 
 > A Windows desktop companion that brings the complete
@@ -80,6 +80,10 @@ transitions, and middle-click access to the DeepSeek top-up page.
   `https://platform.deepseek.com/top_up`.
 
 ## Preview
+
+<p align="center">
+  <img src="assets/rua.gif" width="128" alt="Original animated whale from MeteorNOX">
+</p>
 
 The current default first bubble follows the original MeteorNOX 0.4.3 layout:
 
