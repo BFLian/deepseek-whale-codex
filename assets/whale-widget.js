@@ -1359,6 +1359,15 @@ var styleEl = document.createElement('style')
 styleEl.setAttribute('data-plugin', 'dsh-whale-widget')
 styleEl.textContent = css
 document.head.appendChild(styleEl)
+// Codex local enhancement: shorten the original entrance delays while keeping
+// the same bubble shape, typography and transition model.
+var whaleLocalFastStyle = document.createElement('style')
+whaleLocalFastStyle.textContent =
+  '.dshwv-pop.dshwv-pop-open .dshwv-text{transition:opacity .10s ease 0s,transform .20s ease}' +
+  '.dshwv-pop.dshwv-pop-open .dshwv-bshape{transition-delay:.06s}' +
+  '.dshwv-pop.dshwv-pop-open .dshwv-b1{transition-delay:.03s}' +
+  '.dshwv-pop.dshwv-pop-open .dshwv-b2{transition-delay:0s}'
+document.head.appendChild(whaleLocalFastStyle)
 
 // ===== v743：body 挂载登记器（DOM 守护的基础设施，见下面 dshwReattachRoot）=====
 // 挂件会把 30 多个节点挂到 document.body 上（主节点、菜单、各种遮罩/面板、隐藏的 file input…）。
@@ -17414,12 +17423,12 @@ function sceneOpen(kind, renderFn, ttlMs) {
     // 文字显隐交给 CSS(.dshwv-pop-open 才显示,带 .36s 延时跟随泡泡成形)
     if (wasOpen) {
       try {
-        textBox.style.transition = 'opacity .16s ease'
+        textBox.style.transition = 'opacity .10s ease'
         textBox.style.opacity = '1'
         bubbleSwapTimer = setTimeout(function () {
           bubbleSwapTimer = null
           try { textBox.style.transition = ''; textBox.style.opacity = '' } catch (err) {}
-        }, 180)
+        }, 90)
       } catch (err) {}
     }
     if (ttlMs > 0) { bubbleTtlArmed(ttlMs); bubbleTtlTimer = setTimeout(bubbleAutoClose, ttlMs) }
@@ -17428,12 +17437,12 @@ function sceneOpen(kind, renderFn, ttlMs) {
   if (wasOpen) {
     // 内容切换:旧内容先淡出,再换新内容并淡入(可被新场景/关闭随时打断)
     try {
-      textBox.style.transition = 'opacity .12s ease'
+      textBox.style.transition = 'opacity .06s ease'
       textBox.style.opacity = '0'
       bubbleSwapTimer = setTimeout(function () {
         bubbleSwapTimer = null
         finish()
-      }, 120)
+      }, 40)
     } catch (err) {
       finish()
     }
@@ -22202,8 +22211,22 @@ function onDocContextMenu(e) {
     toggleMenu()
   } catch (err) {}
 }
+// Codex local enhancement: middle-click on the whale opens DeepSeek top-up.
+function onDocAuxClick(e) {
+  try {
+    if (!e || e.button !== 1 || e.pointerType && e.pointerType !== 'mouse') return
+    if (e.target && e.target.closest && e.target.closest('.dshwv-pop,.dshwv-menu,.dshwv-menu-btn,.dshwv-rolelist,.dshwv-audiolist,.dshwv-bubmask,.dshwv-framemask,.dshwv-usagepanel,.dshwv-resmask')) return
+    if (!isWhaleHit(e)) return
+    e.preventDefault()
+    e.stopPropagation()
+    var url = 'https://platform.deepseek.com/top_up'
+    if (window.whaleDesktop && window.whaleDesktop.openExternal) window.whaleDesktop.openExternal(url)
+    else window.open(url, '_blank', 'noopener')
+  } catch (err) {}
+}
 document.addEventListener('pointerdown', onDocPointerDown, true)
 document.addEventListener('click', onDocClickStopper, true)
+document.addEventListener('auxclick', onDocAuxClick, true)
 document.addEventListener('contextmenu', onDocContextMenu, true)
 
 // ===== 移动端触摸支持(v631) =====

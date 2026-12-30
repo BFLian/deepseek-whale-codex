@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.5.1`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.5.2`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -154,3 +154,10 @@ node scripts/import-current-ledger.mjs --json
   设置在保存后可以重新读取。
 - 尺寸配置补齐 `pressOn`、`peakMode`、`codexStatsOn` 的读取、写入与响应。
 - 回归覆盖首次保存、已有配置再次保存、附加字段往返及设置重载。
+
+## v0.5.2：本地操作增强
+
+- 鼠标悬停并点击小鲸鱼时，鼠标中键打开 DeepSeek 充值页
+  `https://platform.deepseek.com/top_up`；透明区域、气泡和菜单不会误触发。
+- 原版气泡首次文字延迟从 360ms 降至 100ms，轮廓与尾巴错峰缩短。
+- 已打开气泡的内容切换等待从 120ms 降至 40ms，连续点击能更快看到最新内容。

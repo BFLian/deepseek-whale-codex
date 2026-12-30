@@ -4,11 +4,21 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { DEFAULT_API_ITEMS } from '../lib/bubble-defaults.mjs';
 
-test('v0.5 frontend is the verbatim MeteorNOX 0.4.3 script with only the Codex auto-start patch', () => {
+test('frontend remains MeteorNOX 0.4.3 with only documented Codex-enhancement patches', () => {
   const source = fs.readFileSync(new URL('../assets/whale-widget.js', import.meta.url));
   const text = source.toString('utf8');
   assert.match(text, /Codex companion port: this page is already the dedicated transparent widget/);
-  assert.equal(crypto.createHash('sha256').update(source).digest('hex'), '25e8fb227b3cdede0080d8d54223d800bf168ee9e6807de3e4558dd60cd19724');
+  assert.match(text, /platform\.deepseek\.com\/top_up/);
+  assert.match(text, /document\.addEventListener\('auxclick', onDocAuxClick, true\)/);
+  assert.match(text, /whaleLocalFastStyle/);
+  assert.equal(crypto.createHash('sha256').update(source).digest('hex'), '86fdbd149107690fdf7076f4bd0fb8f598288648c042fc9e9051c0e770294189');
+});
+
+test('local bubble timing is faster while preserving the original scene model', () => {
+  const text = fs.readFileSync(new URL('../assets/whale-widget.js', import.meta.url), 'utf8');
+  assert.ok(text.includes("textBox.style.transition = 'opacity .06s ease'"));
+  assert.ok(text.includes('}, 40)'));
+  assert.ok(text.includes('.dshwv-pop.dshwv-pop-open .dshwv-text{transition:opacity .10s ease 0s,transform .20s ease}'));
 });
 
 test('upstream default first bubble keeps balance, today, peak badge and peak countdown', () => {
