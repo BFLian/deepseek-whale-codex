@@ -20,7 +20,7 @@
 - 原始 DSH 项目：`MeteorNOX/DeepSeek-Balance-Whale-Widget`。
 - Codex 适配上游：`Yang-huai406/Codex-Whale-Public`。
 - 本分支基线标签：`codex-v0.4.1`。
-- 本分支版本：`0.5.0`，在 `package.json` 的 `localization` 字段中单独记录。
+- 本分支版本：`0.5.1`，在 `package.json` 的 `localization` 字段中单独记录。
 
 代码沿用上游 MIT 许可。图片、动图和音频仍按上游 `PROVENANCE.md` 的 as-is
 素材范围使用，不因代码许可而扩大素材授权。
@@ -109,7 +109,6 @@ node scripts/import-current-ledger.mjs --json
 - 小鲸鱼最终位置固定为宿主右下角；身体本身不可拖走。
 - 通过 `scrollGapOn=true`、`scrollGapPx=10` 给 Codex 原生滚动条留出空间，让鲸鱼右缘
   刚好贴住滚动条。
-  刚好完整露出。v0.4.0 误加的拉动条已在 v0.4.1 删除。
 - 气泡整体从下方弹性冒出，先轻微放大回弹再稳定；消失时先缩小再向下沉。
 - 第一次点击鲸鱼显示余额；第二次切换到共享后续气泡中的随机语句或图片；第三次
   收起气泡。自动关闭后再次点击仍从第一条开始。
@@ -146,3 +145,12 @@ node scripts/import-current-ledger.mjs --json
 旧的 v0.4 视觉配置保存在
 `%USERPROFILE%\.codex\whale-widget\legacy-current-whale\v044-visual-reset-20261230`
 和 `upstream-effect-reset-2`，没有删除旧账本或旧插件备份。
+
+## v0.5.1：保存兼容修复
+
+- 原版编辑器不发送共享配置 revision；单窗口 Codex 主机现在自动绑定当前 revision，
+  保存成功后正常返回 `config` 并关闭“自定义泡泡”窗口。
+- 共享气泡配置按模式保留 `tapAdvance`、`frames`、`defaultFrameId`，点击推进与泡泡框
+  设置在保存后可以重新读取。
+- 尺寸配置补齐 `pressOn`、`peakMode`、`codexStatsOn` 的读取、写入与响应。
+- 回归覆盖首次保存、已有配置再次保存、附加字段往返及设置重载。

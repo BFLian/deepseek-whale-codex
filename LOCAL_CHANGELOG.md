@@ -1,5 +1,12 @@
 # Local changelog
 
+## 0.5.1 — 2026-12-30
+
+- 修复原版“自定义泡泡”点击保存后停留窗口、不自动关闭。
+- 已有共享配置时为主机单窗口保存自动绑定当前 revision，不再返回 409。
+- 保留 `tapAdvance`、`frames`、`defaultFrameId`，泡泡框与点击推进设置可持久化。
+- 补齐 `pressOn`、`peakMode`、`codexStatsOn` 的保存与重载。
+
 ## 0.5.0 — 2026-12-30
 
 - 推翻 v0.1-v0.4 的局部视觉效果，完整采用 MeteorNOX 原版 0.4.3 前端与素材。

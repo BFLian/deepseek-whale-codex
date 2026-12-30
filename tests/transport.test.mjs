@@ -100,13 +100,24 @@ test('all original built-in images, animation, sound and script routes work', as
 
 test('original widget settings and bubble sequences survive save and reload', async t => {
   const { request } = await setup(t);
-  const settings = { scale: 1.2, vol: 0.3, sound: true, soundSet: 'fx1', usageMode: 'ledger', bubbleOn: true, turnCostOn: true, turnCostCloseMs: 0, scrollGapOn: true, scrollGapPx: 25, menuBtnHide: false };
+  const settings = { scale: 1.2, vol: 0.3, sound: true, pressOn: false, soundSet: 'fx1', usageMode: 'ledger', peakMode: 'liangwen', bubbleOn: true, turnCostOn: true, turnCostCloseMs: 0, scrollGapOn: true, scrollGapPx: 25, menuBtnHide: false, codexStatsOn: false };
   const saved = await (await request('/dsh-whale/size.json', 'PUT', settings)).json(); assert.equal(saved.ok, true);
   const loaded = await (await request('/dsh-whale/size.json')).json();
   assert.equal(loaded.scale, 1.2); assert.equal(loaded.turnCostCloseMs, 0); assert.equal(loaded.vol, 0.3);
+  assert.equal(loaded.pressOn, false); assert.equal(loaded.peakMode, 'liangwen'); assert.equal(loaded.codexStatsOn, false);
   const bubble = { v: 1, items: [{ kind: 'custom', modules: [{ type: 'text', text: '测试气泡' }, { type: 'balance', tpl: '{balance_api}' }] }], lib: [] };
   assert.equal((await (await request('/dsh-whale/bubble.json', 'PUT', bubble)).json()).ok, true);
   assert.deepEqual((await (await request('/dsh-whale/bubble.json')).json()).config, bubble);
+  const revised = {
+    ...bubble,
+    items: [{ kind: 'custom', modules: [{ type: 'text', text: '原版编辑器第二次保存' }] }],
+    tapAdvance: true,
+    frames: { frame_custom: { id: 'frame_custom', name: '自定义框' } },
+    defaultFrameId: 'frame_custom',
+  };
+  const revisedResponse = await (await request('/dsh-whale/bubble.json', 'POST', revised)).json();
+  assert.equal(revisedResponse.ok, true);
+  assert.deepEqual(revisedResponse.config, revised);
   const usage = await (await request('/dsh-whale/usage-settings.json', 'PUT', { alert: { on: true, below: 2 }, budget: { on: true, amount: 3 } })).json();
   assert.equal(usage.settings.alert.below, 2); assert.equal(usage.settings.budget.amount, 3);
 });

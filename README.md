@@ -1,6 +1,6 @@
 # API 余额小鲸鱼 · Codex-v0.4.1
 
-> **本地化分支 v0.5.0**：前端、图片、动图、音效和默认气泡效果完整取自
+> **本地化分支 v0.5.1**：前端、图片、动图、音效和默认气泡效果完整取自
 > `MeteorNOX/DeepSeek-Balance-Whale-Widget` 0.4.3，只在 Codex 透明伴随壳中
 > 接管启动入口和本地数据连接。实施范围、迁移映射和后续版本见
 > [`docs/CODEX-LOCALIZATION.md`](docs/CODEX-LOCALIZATION.md)，变更见
